@@ -466,7 +466,7 @@ function lodSet(grp,far){grp.traverse(o=>{if(o!==grp)o.layers.set(far?1:0)})}
 function lodUnit(u,thr){const g=u.mesh;if(!g)return;if(u._lg!==g){if(u._lod){scene.remove(u._lod);u._lod.geometry.dispose()}u._lod=null;u._lg=g;u._far=0}
  const far=!u.isPlayer&&u.alive&&!u.gone&&g.visible&&g.parent===scene&&camera.position.distanceToSquared(g.position)>thr*thr?1:0;
  if(far&&!u._lod){u._lod=lodBuild(g);LODS.add(u)}if(far!==u._far){u._far=far;lodSet(g,far)}if(u._lod){u._lod.visible=!!far;if(far){u._lod.position.copy(g.position);u._lod.quaternion.copy(g.quaternion);u._lod.scale.copy(g.scale)}}}
-function lodStep(){if(state!=='play')return;const k=55/Math.max(camera.fov,8);for(const p of planes)lodUnit(p,800*k);for(const t of tanks)if(!t.isShip)lodUnit(t,600*k);for(const m of decor)if(m.isGroup)lodUnit(m.userData._lu||(m.userData._lu={mesh:m,alive:true}),500*k)}
+function lodStep(){if(state!=='play')return;const k=55/Math.max(camera.fov,8);for(const p of planes)lodUnit(p,110*k);for(const t of tanks)if(!t.isShip)lodUnit(t,140*k);for(const m of decor)if(m.isGroup)lodUnit(m.userData._lu||(m.userData._lu={mesh:m,alive:true}),170*k)}
 
 /* ---- post: bloom + grade ---- */
 const PP={w:0,h:0};
