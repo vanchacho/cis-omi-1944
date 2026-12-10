@@ -56,7 +56,6 @@ kbd{font:500 12px "Barlow Semi Condensed",sans-serif;border:1px solid var(--edge
 .mk.f i{width:6px;height:6px;border-radius:50%;background:var(--ally)}
 .mk.e{color:var(--axis)}.mk.e i{width:10px;height:10px;border:1.5px solid var(--axis);transform:rotate(45deg)}
 .mk.e.t i{width:18px;height:18px}
-.mk.s{font-weight:700;text-shadow:0 1px 3px #000}.mk.s.f{color:var(--ally)}.mk.s.f i{width:14px;height:14px;border-radius:50%;background:none;border:2.5px solid var(--ally)}.mk.s.e i{width:13px;height:13px;background:var(--axis);border:0}
 #sight,#lead{position:absolute;left:0;top:0}
 #lead{width:9px;height:9px;border:1.5px solid var(--acc);border-radius:50%}
 #score{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:20px;display:flex;gap:10px;align-items:center}
@@ -1353,7 +1352,7 @@ function tankCamera(dt){if(player.isShip)return shipCamera(dt);const t=player,u=
  else{camPos.copy(t.pos);camPos.y+=4.6;camPos.addScaledVector(dir,-(t.alive?11.5:18));const gy=groundAt(camPos.x,camPos.z)+.9;if(camPos.y<gy)camPos.y=gy}
  camera.position.copy(camPos);camFX(dt);
  camera.fov=lerp(camera.fov,camMode&&t.alive?17:58,.14);camera.updateProjectionMatrix();sun.position.copy(t.pos).addScaledVector(SUN,400);sun.target.position.copy(t.pos)}
-function markShips(p,R){for(const q of ships){const el=q.mk;if(q===p||!q.alive){el.style.display="none";continue}const d=q.pos.distanceTo(p.pos),s2=d<R?toScreen(tB.copy(q.pos).setY(26*q.s.sc)):null;if(s2){el.style.display="";place(el,s2);q.mkS.textContent=(q.team===p.team?"ჩვენი":"მტერი")+" "+(d/1000).toFixed(1)+" კმ"}else el.style.display="none"}}
+function markShips(p,R){for(const q of ships){const el=q.mk;if(q===p||!q.alive){el.style.display="none";continue}const d=q.pos.distanceTo(p.pos),s2=d<R?toScreen(tB.copy(q.pos).setY(26*q.s.sc)):null;if(s2){el.style.display="";place(el,s2);if(!el.classList.contains("t"))q.mkS.textContent=""}else el.style.display="none"}}
 function markTanks(p){const R=p.isTank?2600:3800;for(const q of tanks){if(q===p)continue;const el=q.mk;if(!q.alive||q.pos.distanceToSquared(p.pos)>R*R){el.style.display='none';continue}
  const s=toScreen(tB.copy(q.pos).setY(q.pos.y+3.4));if(!s){el.style.display='none';continue}el.style.display='';place(el,s)}}
 function tankHud(dt){const t=player;hudT+=dt;$('cock').classList.add('hide');
