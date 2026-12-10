@@ -41,7 +41,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .st button{width:36px;height:36px;border-radius:50%;border:1px solid var(--edge);font-size:18px;line-height:1}.st button:hover,.seg button:hover,.tg:hover{background:rgba(255,255,255,.08)}
 .seg{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden}.seg button{flex:1;min-height:38px;font-size:13px;color:var(--dim)}
 .seg button.on{background:rgba(255,255,255,.14);color:#fff}
-.tgs{display:flex;gap:6px}.tg{flex:1;min-height:36px;border-radius:10px;border:1px solid var(--edge);font-size:13px;color:var(--dim)}
+.tgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#mapSel{display:grid;grid-template-columns:1fr 1fr}#mapSel button{border-bottom:1px solid var(--edge)}#mapSel button:nth-child(odd){border-right:1px solid var(--edge)}#mapSel button:nth-last-child(-n+2){border-bottom:0}.tg{flex:1;min-height:36px;border-radius:10px;border:1px solid var(--edge);font-size:13px;color:var(--dim)}
 .tg[aria-pressed=true]{color:#fff;border-color:rgba(255,255,255,.45)}
 #go{min-height:50px;border-radius:12px;background:var(--acc);color:#16120a;font:700 17px "Noto Sans Georgian",sans-serif}
 #go:hover{filter:brightness(1.08)}
