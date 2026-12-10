@@ -56,6 +56,7 @@ kbd{font:500 12px "Barlow Semi Condensed",sans-serif;border:1px solid var(--edge
 .mk.f i{width:6px;height:6px;border-radius:50%;background:var(--ally)}
 .mk.e{color:var(--axis)}.mk.e i{width:10px;height:10px;border:1.5px solid var(--axis);transform:rotate(45deg)}
 .mk.e.t i{width:18px;height:18px}
+.mk.s{font-weight:700;text-shadow:0 1px 3px #000}.mk.s.f{color:var(--ally)}.mk.s.f i{width:14px;height:14px;border-radius:50%;background:none;border:2.5px solid var(--ally)}.mk.s.e i{width:13px;height:13px;background:var(--axis);border:0}
 #sight,#lead{position:absolute;left:0;top:0}
 #lead{width:9px;height:9px;border:1.5px solid var(--acc);border-radius:50%}
 #score{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:20px;display:flex;gap:10px;align-items:center}
@@ -912,7 +913,7 @@ function hud(dt){const p=player,spd=p.vel.length(),rho=1.225*Math.exp(-p.pos.y/8
   if(q.team&&d<1500){const c=tA.subVectors(q.pos,p.pos).normalize().dot(p.fwd);if(c>tBest){tBest=c;tgt=q}}}
  const sp=toScreen(tB.copy(p.fwd).multiplyScalar(350).add(p.pos));
  if(sp&&p.alive){E.sight.style.display='';placeS(E.sight,sp,dt)}else E.sight.style.display='none';
- if(tgt&&p.alive){tgt.mk.classList.add('t');tgt.mkS.textContent=Math.round(tgt.mkD);leadFor(p,tgt,aim);const ls=toScreen(aim.add(p.pos));if(ls){E.lead.classList.remove('hide');placeS(E.lead,ls,dt)}else E.lead.classList.add('hide')}else E.lead.classList.add('hide');
+ markShips(p,7000);if(tgt&&p.alive){tgt.mk.classList.add('t');tgt.mkS.textContent=Math.round(tgt.mkD);leadFor(p,tgt,aim);const ls=toScreen(aim.add(p.pos));if(ls){E.lead.classList.remove('hide');placeS(E.lead,ls,dt)}else E.lead.classList.add('hide')}else E.lead.classList.add('hide');
  const b=p.black;E.vig.style.opacity=b>0?clamp(b,0,1):clamp(-b,0,1);
  E.vig.style.background=b>=0?'radial-gradient(circle,transparent '+Math.round(lerp(60,0,clamp(b,0,1)))+'%,#000 '+Math.round(lerp(95,45,clamp(b,0,1)))+'%)':'radial-gradient(circle,rgba(160,0,0,.4),rgba(150,0,0,.95))';
  FX.flash=Math.max(0,FX.flash-dt*1.8);E.flash.style.opacity=Math.max(FX.flash,FX.low);
@@ -1079,7 +1080,7 @@ function placeShip(s){const c=NZ[s.team];let x=c[0],z=c[1];for(let k=0;k<500;k++
  if(s.wk)s.wk.length=0;s.cy=s.cyT=s.hdg;s.cp=s.cpT=-.03;s.vel.set(0,0,0);s.mesh.rotation.set(0,s.hdg,0);s.mesh.position.set(x,0,z);for(const g of s.mesh.userData.guns)g.rotation.y=g.userData.r0;if(s.mk)s.mk.style.display='none'}
 function makeShip(type,team,isP){const s={mesh:null,team,pos:new V3(),vel:new V3(),aim:new V3(),hdg:0,isShip:true,isPlayer:!!isP,gone:false,eng:1,fuel:1,ctl:{thr:0},quat:null,get label(){return this.isPlayer?'შენ':this.s.short}};
  if(isP){s.isTank=true;s.spawn=()=>placeShip(s)}
- const el=document.createElement('div');el.className='mk '+(team?'e':'f');el.innerHTML='<i></i><span></span>';$('marks').appendChild(el);s.mk=el;el.style.display='none';shipInit(s,type);wakeMake(s);return s}
+ const el=document.createElement('div');el.className='mk '+(team?'e':'f');el.innerHTML='<i></i><span></span>';el.classList.add('s');$('marks').appendChild(el);s.mk=el;s.mkS=el.lastChild;el.style.display='none';shipInit(s,type);wakeMake(s);return s}
 function syncShips(){for(const tm of[0,1]){let n=ships.filter(q=>q.team===tm&&!q.isPlayer).length;for(let i=ships.length-1;i>=0&&n>cfg.ns;i--){const q=ships[i];if(q.team!==tm||q.isPlayer)continue;scene.remove(q.mesh);scene.remove(q.wm);q.mk.remove();ships.splice(i,1);n--}for(;n<cfg.ns;n++)ships.push(makeShip(tm?'z23':'fletcher',tm))}}
 function resetShips(){const side=UNITS[sel]?UNITS[sel].side:0;for(const s of ships)s.pl=0;for(const s of ships){if(!s.isPlayer)shipInit(s,STYPES.find(t=>SHIPS[t].side===(s.team?1-side:side)&&SHIPS[t].sc<1.2));placeShip(s)}}
 function shipRam(p){if(p.gone||p.pos.y>60)return false;for(const s of ships){if(!s.alive)continue;const dx=p.pos.x-s.pos.x,dz=p.pos.z-s.pos.z,ax=-Math.sin(s.hdg),az=-Math.cos(s.hdg),al=dx*ax+dz*az,ac=dx*az-dz*ax,k=s.s.sc,ht=(Math.abs(al)<s.L*.5?24:12)*k+s.yy;if(Math.abs(al)>s.L*1.35||Math.abs(ac)>s.W*1.4+3||p.pos.y>ht)continue;
@@ -1352,6 +1353,7 @@ function tankCamera(dt){if(player.isShip)return shipCamera(dt);const t=player,u=
  else{camPos.copy(t.pos);camPos.y+=4.6;camPos.addScaledVector(dir,-(t.alive?11.5:18));const gy=groundAt(camPos.x,camPos.z)+.9;if(camPos.y<gy)camPos.y=gy}
  camera.position.copy(camPos);camFX(dt);
  camera.fov=lerp(camera.fov,camMode&&t.alive?17:58,.14);camera.updateProjectionMatrix();sun.position.copy(t.pos).addScaledVector(SUN,400);sun.target.position.copy(t.pos)}
+function markShips(p,R){for(const q of ships){const el=q.mk;if(q===p||!q.alive){el.style.display="none";continue}const d=q.pos.distanceTo(p.pos),s2=d<R?toScreen(tB.copy(q.pos).setY(26*q.s.sc)):null;if(s2){el.style.display="";place(el,s2);q.mkS.textContent=(q.team===p.team?"ჩვენი":"მტერი")+" "+(d/1000).toFixed(1)+" კმ"}else el.style.display="none"}}
 function markTanks(p){const R=p.isTank?2600:3800;for(const q of tanks){if(q===p)continue;const el=q.mk;if(!q.alive||q.pos.distanceToSquared(p.pos)>R*R){el.style.display='none';continue}
  const s=toScreen(tB.copy(q.pos).setY(q.pos.y+3.4));if(!s){el.style.display='none';continue}el.style.display='';place(el,s)}}
 function tankHud(dt){const t=player;hudT+=dt;$('cock').classList.add('hide');
@@ -1364,7 +1366,7 @@ function tankHud(dt){const t=player;hudT+=dt;$('cock').classList.add('hide');
  for(const q of tanks)if(q!==t&&q.alive)dot(q,1);for(const q of ships)if(q!==t&&q.alive)dot(q,1);for(const q of planes)if(q.alive&&!q.gone)dot(q,0);
  rad.fillStyle='#fff';rad.beginPath();rad.moveTo(0,-9);rad.lineTo(6,7);rad.lineTo(0,3);rad.lineTo(-6,7);rad.fill();rad.restore();
  markTanks(t);for(const q of planes){const el=q.mk,s=q.alive&&!q.gone&&q.pos.distanceToSquared(t.pos)<1.6e7?toScreen(q.pos):null;if(s){el.style.display='';place(el,s);q.mkS.textContent='';el.classList.remove('t')}else el.style.display='none'}
- let sp;if(t.isShip){sp=t.alive?[innerWidth/2,innerHeight/2]:null;for(const q of ships){const s2=q!==t&&q.alive?toScreen(tB.copy(q.pos).setY(24*q.s.sc)):null;if(s2){q.mk.style.display='';place(q.mk,s2)}else q.mk.style.display='none'}}else{const u=t.mesh.userData;u.gun.getWorldPosition(tB);tC.set(0,0,-1).transformDirection(u.gun.matrixWorld);sp=t.alive?toScreen(tB.addScaledVector(tC,Math.max(t.aimR,30))):null}
+ markShips(t,7000);let sp;if(t.isShip){sp=t.alive?[innerWidth/2,innerHeight/2]:null;}else{const u=t.mesh.userData;u.gun.getWorldPosition(tB);tC.set(0,0,-1).transformDirection(u.gun.matrixWorld);sp=t.alive?toScreen(tB.addScaledVector(tC,Math.max(t.aimR,30))):null}
  if(sp){E.sight.style.display='';placeS(E.sight,sp,dt);E.lead.classList.remove('hide');place(E.lead,[innerWidth/2,innerHeight/2])}else{E.sight.style.display='none';E.lead.classList.add('hide')}
  E.vig.style.opacity=0;FX.flash=Math.max(0,FX.flash-dt*1.8);E.flash.style.opacity=Math.max(FX.flash,FX.low)}
 /* ---- battlefield ---- */
